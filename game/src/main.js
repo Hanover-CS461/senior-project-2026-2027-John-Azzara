@@ -16,6 +16,14 @@ import {
   formatClock
 } from './simulation.js'
 import { getSeasonStats } from './seasonStats.js'
+import {
+  createSECTournament,
+  getTournamentRoundName,
+  getTournamentRoundGames,
+  getTournamentGame,
+  recordTournamentResult
+} from './tournament.js'
+
 
 const app = document.querySelector('#app')
 
@@ -430,7 +438,8 @@ function showNewCareer() {
   team,
   season: 2026,
   schedule: generateSECSchedule(2026),
-  currentRound: 1
+  currentRound: 1,
+  tournament: null
 }
 
 showCareerDashboard(coach, team)
@@ -541,12 +550,342 @@ function showCareerSchedule() {
 }
 
 
-function showSECStandings() {
-  if (!career) {
-    showNewCareer()
-    return
+function showPlayerRankings() {
+  const stats = getSeasonStats(career.schedule)
+
+  let selectedStat = 'ppg'
+
+  const categories = [
+    { key: 'ppg', label: 'Points Per Game' },
+    { key: 'rpg', label: 'Rebounds Per Game' },
+    { key: 'apg', label: 'Assists Per Game' },
+    { key: 'spg', label: 'Steals Per Game' },
+    { key: 'mpg', label: 'Minutes Per Game' },
+    { key: 'topg', label: 'Turnovers Per Game' },
+    { key: 'fgPct', label: 'Field Goal Percentage' },
+    { key: 'threePct', label: 'Three Point Percentage' },
+    { key: 'ftPct', label: 'Free Throw Percentage' }
+  ]
+
+  function render() {
+    const rankings = [...stats]
+      .filter(p => {
+        if (p.gamesPlayed === 0) return false
+
+        if (selectedStat === 'fgPct') {
+          return p.fga >= p.gamesPlayed * 5
+        }
+
+        if (selectedStat === 'threePct') {
+          return p.threePA >= p.gamesPlayed * 2
+        }
+
+        if (selectedStat === 'ftPct') {
+          return p.fta >= p.gamesPlayed * 2
+        }
+
+        return true
+      })
+      .sort((a, b) => b[selectedStat] - a[selectedStat])
+      .slice(0, 20)
+
+    const isPercentage = selectedStat.endsWith('Pct')
+
+    const category = categories.find(
+      c => c.key === selectedStat
+    )
+
+    document.querySelector('#app').innerHTML = `
+      <div class="season-stats-screen">
+
+        <h1>SEC PLAYER RANKINGS</h1>
+
+        <h3>
+          ${career.season}-${String(career.season + 1).slice(-2)}
+          SEC SEASON
+        </h3>
+
+        <div class="stats-controls">
+          <label>Statistical Category:</label>
+
+          <select id="ranking-category">
+            ${categories.map(c => `
+              <option value="${c.key}">
+                ${c.label}
+              </option>
+            `).join('')}
+          </select>
+        </div>
+
+        <h2 class="leaders-heading">
+          TOP 20 — ${category.label.toUpperCase()}
+        </h2>
+
+        <div class="stats-table-container">
+          <table class="season-stats-table rankings-table">
+
+            <thead>
+              <tr>
+                <th>RANK</th>
+                <th>PLAYER</th>
+                <th>TEAM</th>
+                <th>GP</th>
+                <th>${category.label.toUpperCase()}</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${rankings.map((p, index) => `
+                <tr>
+                  <td class="ranking-number">
+                    ${index + 1}
+                  </td>
+
+                  <td>
+                    ${p.name}
+                    <span class="player-position">
+                      ${p.position || '-'}
+                    </span>
+                  </td>
+
+                  <td>${p.team}</td>
+
+                  <td>${p.gamesPlayed}</td>
+
+                  <td class="active-stat">
+                    ${p[selectedStat].toFixed(1)}${isPercentage ? '%' : ''}
+                  </td>
+                </tr>
+              `).join('')}
+
+              ${rankings.length === 0 ? `
+                <tr>
+                  <td colspan="5">
+                    No qualifying players yet.
+                  </td>
+                </tr>
+              ` : ''}
+            </tbody>
+
+          </table>
+        </div>
+
+        ${button('rankings-back', 'BACK TO SEASON STATS')}
+
+      </div>
+    `
+
+    const select = document.getElementById('ranking-category')
+
+    select.value = selectedStat
+
+    select.addEventListener('change', event => {
+      selectedStat = event.target.value
+      render()
+    })
+
+    on('rankings-back', () => showSeasonStats())
   }
 
+  render()
+}
+
+
+function showSeasonStats() {
+  const stats = getSeasonStats(career.schedule)
+
+  let selectedTeam = career.team
+  let sortBy = 'ppg'
+
+  const leaderCategories = [
+    { title: 'POINTS PER GAME', stat: 'ppg' },
+    { title: 'REBOUNDS PER GAME', stat: 'rpg' },
+    { title: 'ASSISTS PER GAME', stat: 'apg' },
+    { title: 'STEALS PER GAME', stat: 'spg' }
+  ]
+
+  const leadersHTML = leaderCategories.map(category => {
+    const leaders = [...stats]
+      .filter(p => p.gamesPlayed > 0)
+      .sort((a, b) => b[category.stat] - a[category.stat])
+      .slice(0, 3)
+
+    return `
+      <div class="leader-card">
+        <h3>${category.title}</h3>
+
+        ${leaders.map((p, index) => `
+          <div class="leader-row">
+            <span class="leader-rank">${index + 1}</span>
+
+            <div class="leader-player">
+              <strong>${p.name}</strong>
+              <span>${p.team} · ${p.position || '-'}</span>
+            </div>
+
+            <span class="leader-value">
+              ${p[category.stat].toFixed(1)}
+            </span>
+          </div>
+        `).join('')}
+
+        ${leaders.length === 0
+          ? '<p>No statistics available yet.</p>'
+          : ''}
+      </div>
+    `
+  }).join('')
+
+  function render() {
+    const teams = [...new Set(stats.map(p => p.team))].sort()
+
+    const filteredStats = stats
+      .filter(p => selectedTeam === 'all' || p.team === selectedTeam)
+      .sort((a, b) => b[sortBy] - a[sortBy])
+
+    document.querySelector('#app').innerHTML = `
+      <div class="season-stats-screen">
+
+        <h1>SEASON STATISTICS</h1>
+        <h3>${career.season}-${String(career.season + 1).slice(-2)} SEC SEASON</h3>
+
+        <h2 class="leaders-heading">SEC STAT LEADERS</h2>
+
+        <div class="season-leaders-grid">
+          ${leadersHTML}
+        </div>
+
+        <div class="rankings-button-container">
+          ${button('view-rankings', 'VIEW TOP 20 RANKINGS')}
+        </div>
+
+        <div class="stats-controls">
+
+          <label>Team:</label>
+          <select id="stats-team">
+            <option value="all">All SEC Teams</option>
+            ${teams.map(team => `
+              <option value="${team}">
+                ${team}
+              </option>
+            `).join('')}
+          </select>
+
+          <label>Sort By:</label>
+          <select id="stats-sort">
+            <option value="ppg">Points</option>
+            <option value="rpg">Rebounds</option>
+            <option value="apg">Assists</option>
+            <option value="mpg">Minutes</option>
+            <option value="spg">Steals</option>
+            <option value="topg">Turnovers</option>
+            <option value="fgPct">Field Goal %</option>
+            <option value="threePct">Three Point %</option>
+            <option value="ftPct">Free Throw %</option>
+          </select>
+
+        </div>
+
+        <div class="stats-table-container">
+          <table class="season-stats-table">
+            <thead>
+              <tr>
+                <th>PLAYER</th>
+                <th>TEAM</th>
+                <th>GP</th>
+                <th>MPG</th>
+                <th>PPG</th>
+                <th>RPG</th>
+                <th>APG</th>
+                <th>SPG</th>
+                <th>TOPG</th>
+                <th>FG%</th>
+                <th>3PT%</th>
+                <th>FT%</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${filteredStats.map(p => `
+                <tr>
+                  <td>
+                    ${p.name}
+                    <span class="player-position">${p.position || '-'}</span>
+                  </td>
+
+                  <td>${p.team}</td>
+                  <td>${p.gamesPlayed}</td>
+
+                  <td class="${sortBy === 'mpg' ? 'active-stat' : ''}">${p.mpg.toFixed(1)}</td>
+
+                  <td class="${sortBy === 'ppg' ? 'active-stat' : ''}">${p.ppg.toFixed(1)}</td>
+
+                  <td class="${sortBy === 'rpg' ? 'active-stat' : ''}">${p.rpg.toFixed(1)}</td>
+
+                  <td class="${sortBy === 'apg' ? 'active-stat' : ''}">${p.apg.toFixed(1)}</td>
+
+                  <td class="${sortBy === 'spg' ? 'active-stat' : ''}">${p.spg.toFixed(1)}</td>
+
+                  <td class="${sortBy === 'topg' ? 'active-stat' : ''}">${p.topg.toFixed(1)}</td>
+
+                  <td class="${sortBy === 'fgPct' ? 'active-stat' : ''}">${p.fgPct.toFixed(1)}%</td>
+
+                  <td class="${sortBy === 'threePct' ? 'active-stat' : ''}">${p.threePct.toFixed(1)}%</td>
+
+                  <td class="${sortBy === 'ftPct' ? 'active-stat' : ''}">${p.ftPct.toFixed(1)}%</td>
+                </tr>
+              `).join('')}
+
+              ${filteredStats.length === 0 ? `
+                <tr>
+                  <td colspan="12">
+                    No statistics available. Play a game first.
+                  </td>
+                </tr>
+              ` : ''}
+            </tbody>
+          </table>
+        </div>
+
+        ${button('stats-back', 'BACK TO DASHBOARD')}
+
+      </div>
+    `
+
+    const teamSelect = document.getElementById('stats-team')
+    const sortSelect = document.getElementById('stats-sort')
+
+    teamSelect.value = teams.includes(selectedTeam)
+      ? selectedTeam
+      : 'all'
+
+    sortSelect.value = sortBy
+
+    teamSelect.addEventListener('change', event => {
+      selectedTeam = event.target.value
+      render()
+    })
+
+    sortSelect.addEventListener('change', event => {
+      sortBy = event.target.value
+      render()
+    })
+
+    on('view-rankings', () => showPlayerRankings())
+
+    on('stats-back', () => {
+      showCareerDashboard(career.coach, career.team)
+    })
+  }
+
+  if (!stats.some(p => p.team === selectedTeam)) {
+    selectedTeam = 'all'
+  }
+
+  render()
+}
+
+function getSECStandings() {
   const standings = teams.map(team => {
     const teamGames = getTeamSchedule(career.schedule, team)
     const playedGames = teamGames.filter(game => game.played)
@@ -594,8 +933,6 @@ function showSECStandings() {
     }
   })
 
-  // Rank teams by winning percentage,
-  // then wins, point differential, and team name.
   standings.sort((a, b) => {
     if (b.percentage !== a.percentage) {
       return b.percentage - a.percentage
@@ -611,6 +948,164 @@ function showSECStandings() {
 
     return a.team.localeCompare(b.team)
   })
+
+  return standings
+}
+
+
+function showSECTournament() {
+  if (!career || !career.tournament) {
+    return
+  }
+
+  const tournament = career.tournament
+
+  function renderTeam(entry, score, winner, played) {
+    if (!entry) {
+      return `
+        <div class="bracket-team bracket-tbd">
+          <span>TBD</span>
+        </div>
+      `
+    }
+
+    const isUser = entry.team === career.team
+    const isWinner = played && winner?.team === entry.team
+
+    return `
+      <div class="bracket-team
+        ${isUser ? 'bracket-user-team' : ''}
+        ${isWinner ? 'bracket-winner' : ''}
+        ${played && !isWinner ? 'bracket-loser' : ''}">
+
+        <span class="bracket-seed">
+          ${entry.seed}
+        </span>
+
+        <div class="bracket-team-info">
+          <strong>${escapeHTML(entry.team)}</strong>
+
+          <small>
+            ${entry.wins}-${entry.losses}
+          </small>
+        </div>
+
+        <span class="bracket-score">
+          ${score ?? '-'}
+        </span>
+
+      </div>
+    `
+  }
+
+  function renderGame(game) {
+    return `
+      <div class="bracket-game ${game.played ? 'bracket-played' : ''}">
+
+        <div class="bracket-game-label">
+          GAME ${game.id}
+          ${game.played ? ' · FINAL' : ''}
+        </div>
+
+        ${renderTeam(
+          game.home,
+          game.homeScore,
+          game.winner,
+          game.played
+        )}
+
+        ${renderTeam(
+          game.away,
+          game.awayScore,
+          game.winner,
+          game.played
+        )}
+
+      </div>
+    `
+  }
+
+  screen(`
+    ${title(
+      'CAREER MODE / POSTSEASON',
+      'SEC TOURNAMENT',
+      '2026–27 Southeastern Conference'
+    )}
+
+    <div class="tournament-status">
+      <h2>
+        ${tournament.completed
+          ? 'TOURNAMENT COMPLETE'
+          : getTournamentRoundName(
+              tournament.currentRound
+            ).toUpperCase()}
+      </h2>
+
+      <p>16 Teams · Single Elimination</p>
+    </div>
+
+    ${tournament.completed ? `
+      <div class="tournament-champion">
+        <h2>🏆 SEC TOURNAMENT CHAMPION</h2>
+        <h1>${escapeHTML(tournament.champion.team)}</h1>
+        <p>2026–27 SEC Champions</p>
+      </div>
+    ` : ''}
+
+    <div class="tournament-bracket-scroll">
+
+      <div class="tournament-bracket">
+
+        ${[1, 2, 3, 4, 5].map(round => `
+          <div class="bracket-round bracket-round-${round}">
+
+            <h3 class="bracket-round-heading">
+              ${getTournamentRoundName(round).toUpperCase()}
+            </h3>
+
+            <div class="bracket-round-games">
+              ${getTournamentRoundGames(tournament, round)
+                .map(game => renderGame(game))
+                .join('')}
+            </div>
+
+          </div>
+        `).join('')}
+
+      </div>
+
+    </div>
+
+    <div class="tournament-controls">
+
+      ${!tournament.completed
+        ? button('tournament-advance', 'ADVANCE ROUND')
+        : ''}
+
+      ${back('tournament-back', 'TEAM DASHBOARD')}
+
+    </div>
+  `)
+
+  on('tournament-back', () => {
+    showCareerDashboard(career.coach, career.team)
+  })
+
+  if (!tournament.completed) {
+    on('tournament-advance', () => {
+      alert('Tournament simulation coming next.')
+    })
+  }
+}
+
+
+function showSECStandings() {
+  if (!career) {
+    showNewCareer()
+    return
+  }
+
+  const standings = getSECStandings()
 
   screen(`
     ${title(
@@ -825,11 +1320,21 @@ function showCareerDashboard(coach, team) {
 
     ${nextGameHTML}
 
-    <div class="dashboard-menu">
-      ${button('career-roster', 'VIEW ROSTER')}
-      ${button('career-schedule', 'VIEW SCHEDULE')}
-      ${button('career-standings', 'SEC STANDINGS')}
-    </div>
+
+<div class="dashboard-menu">
+  ${button('career-roster', 'VIEW ROSTER')}
+  ${button('career-schedule', 'VIEW SCHEDULE')}
+  ${button('career-standings', 'SEC STANDINGS')}
+  ${button('career-stats', 'SEASON STATS')}
+
+  ${career.schedule.every(game => game.played)
+    ? button('career-tournament', 'SEC TOURNAMENT')
+    : ''}
+</div>
+
+
+
+      
 
     <div class="bottom-navigation">
       ${back('dashboard-back', 'MAIN MENU')}
@@ -841,6 +1346,21 @@ function showCareerDashboard(coach, team) {
   on('career-schedule', showCareerSchedule)
 
   on('career-standings', showSECStandings)
+
+  on('career-stats', () => showSeasonStats())
+
+
+  if (career.schedule.every(game => game.played)) {
+    on('career-tournament', () => {
+      if (!career.tournament) {
+        career.tournament = createSECTournament(getSECStandings())
+      }
+
+      showSECTournament()
+  })
+}
+
+
 
   on('career-roster', () => {
     alert('Career roster management will be connected next.')

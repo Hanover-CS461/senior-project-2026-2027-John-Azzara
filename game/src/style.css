@@ -2957,3 +2957,459 @@ button {
     font-size: 11px;
   }
 }
+
+
+/* =========================
+   SEASON STATISTICS
+========================= */
+
+.season-stats-screen {
+  width: 95%;
+  max-width: 1400px;
+  margin: 30px auto;
+  padding: 25px;
+  color: #ffffff;
+  background: #101827;
+  border-radius: 10px;
+}
+
+.season-stats-screen h1 {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 5px;
+}
+
+.season-stats-screen h3 {
+  text-align: center;
+  color: #aab7cc;
+  margin-bottom: 25px;
+}
+
+.stats-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.stats-controls label {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.stats-controls select {
+  background: #1e293b;
+  color: white;
+  border: 1px solid #475569;
+  border-radius: 5px;
+  padding: 10px 15px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.stats-table-container {
+  max-height: 550px;
+  overflow: auto;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  margin-bottom: 25px;
+}
+
+.season-stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.season-stats-table th {
+  position: sticky;
+  top: 0;
+  background: #17365d;
+  color: white;
+  padding: 14px 12px;
+  text-align: center;
+  z-index: 1;
+}
+
+.season-stats-table td {
+  padding: 12px;
+  text-align: center;
+  border-bottom: 1px solid #334155;
+}
+
+.season-stats-table th:first-child,
+.season-stats-table td:first-child {
+  text-align: left;
+  font-weight: bold;
+}
+
+.season-stats-table tbody tr:nth-child(even) {
+  background: #1e293b;
+}
+
+.season-stats-table tbody tr:hover {
+  background: #294568;
+}
+
+
+.season-stats-table td.active-stat {
+  font-weight: bold;
+  color: #60a5fa;
+}
+
+
+#stats-back {
+  display: block;
+  margin: 20px auto 0;
+}
+
+
+.player-position {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 6px;
+  background: #263b55;
+  color: #aab7cc;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  vertical-align: middle;
+}
+
+
+/* =========================
+   SEC STAT LEADERS
+========================= */
+
+.leaders-heading {
+  text-align: center;
+  font-size: 22px;
+  margin: 25px 0 15px;
+}
+
+.season-leaders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.leader-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 15px;
+}
+
+.season-stats-screen .leader-card h3 {
+  font-size: 14px;
+  color: #aab7cc;
+  text-align: left;
+  margin: 0 0 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #334155;
+}
+
+.leader-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.leader-rank {
+  color: #aab7cc;
+  font-size: 14px;
+  font-weight: bold;
+  width: 20px;
+}
+
+.leader-player {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+}
+
+.leader-player strong {
+  font-size: 14px;
+  color: white;
+}
+
+.leader-player span {
+  font-size: 12px;
+  color: #aab7cc;
+}
+
+.leader-value {
+  font-size: 18px;
+  font-weight: bold;
+  color: #60a5fa;
+}
+
+.leader-row:first-of-type .leader-value {
+  font-size: 24px;
+}
+
+.leader-row + .leader-row {
+  border-top: 1px solid #334155;
+}
+
+/* =========================
+   SEC PLAYER RANKINGS
+========================= */
+
+.rankings-button-container {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 30px;
+}
+
+.rankings-table td {
+  padding: 14px 12px;
+}
+
+.rankings-table th:first-child,
+.rankings-table td:first-child {
+  text-align: center;
+  width: 70px;
+}
+
+.rankings-table th:nth-child(2),
+.rankings-table td:nth-child(2) {
+  text-align: left;
+  font-weight: bold;
+}
+
+.ranking-number {
+  font-size: 17px;
+  font-weight: bold;
+  color: #aab7cc;
+}
+
+.rankings-table tbody tr:first-child {
+  background: #243b55;
+}
+
+.rankings-table tbody tr:first-child .ranking-number {
+  color: #60a5fa;
+}
+
+#rankings-back {
+  display: block;
+  margin: 20px auto 0;
+}
+
+@media (max-width: 650px) {
+  .season-leaders-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================
+   SEC TOURNAMENT
+========================= */
+
+.tournament-status {
+  text-align: center;
+  margin: 25px 0;
+}
+
+.tournament-status h2 {
+  color: #60a5fa;
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.tournament-status p {
+  color: #aab7cc;
+  font-size: 14px;
+}
+
+/* Bracket layout */
+
+.tournament-bracket-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding: 20px 0;
+}
+
+.tournament-bracket {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 24px;
+  min-width: 1120px;
+  padding: 15px;
+}
+
+.bracket-round {
+  display: flex;
+  flex-direction: column;
+}
+
+.bracket-round-heading {
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+  color: #aab7cc;
+  letter-spacing: 1px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #334155;
+  margin-bottom: 20px;
+}
+
+.bracket-round-games {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1;
+  gap: 25px;
+}
+
+/* Individual games */
+
+.bracket-game {
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bracket-game-label {
+  background: #17365d;
+  color: #aab7cc;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 7px 10px;
+  letter-spacing: 1px;
+}
+
+/* Teams */
+
+.bracket-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  min-height: 58px;
+  color: white;
+  box-sizing: border-box;
+}
+
+.bracket-team + .bracket-team {
+  border-top: 1px solid #334155;
+}
+
+.bracket-seed {
+  font-size: 12px;
+  font-weight: bold;
+  color: #60a5fa;
+  min-width: 18px;
+}
+
+.bracket-team-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+}
+
+.bracket-team-info strong {
+  font-size: 13px;
+}
+
+.bracket-team-info small {
+  color: #aab7cc;
+  font-size: 11px;
+}
+
+.bracket-score {
+  font-size: 18px;
+  font-weight: bold;
+  min-width: 25px;
+  text-align: right;
+}
+
+.bracket-tbd {
+  color: #64748b;
+  font-style: italic;
+  font-size: 13px;
+}
+
+/* User team and results */
+
+.bracket-user-team {
+  background: rgba(255, 215, 0, 0.10);
+  box-shadow: inset 3px 0 #eab308;
+}
+
+.bracket-winner {
+  background-color: #243b55;
+}
+
+.bracket-winner .bracket-score {
+  color: #60a5fa;
+}
+
+.bracket-loser {
+  opacity: 0.5;
+}
+
+.bracket-played {
+  border-color: #64748b;
+}
+
+/* Championship game */
+
+.bracket-round-5 .bracket-game {
+  border: 2px solid #d4a72c;
+}
+
+.bracket-round-5 .bracket-round-heading {
+  color: #d4a72c;
+  border-color: #d4a72c;
+}
+
+/* Tournament controls */
+
+.tournament-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 30px 0;
+}
+
+/* Championship celebration */
+
+.tournament-champion {
+  text-align: center;
+  padding: 30px;
+  margin: 25px auto;
+  background: linear-gradient(
+    135deg,
+    #172554,
+    #1e293b
+  );
+  border: 2px solid #d4a72c;
+  border-radius: 10px;
+}
+
+.tournament-champion h2 {
+  color: #d4a72c;
+  font-size: 20px;
+}
+
+.tournament-champion h1 {
+  color: white;
+  font-size: 36px;
+  margin: 15px 0;
+}
+
+.tournament-champion p {
+  color: #aab7cc;
+}
