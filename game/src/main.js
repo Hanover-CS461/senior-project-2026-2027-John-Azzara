@@ -15,6 +15,7 @@ import {
   getGameResult,
   formatClock
 } from './simulation.js'
+import { getSeasonStats } from './seasonStats.js'
 
 const app = document.querySelector('#app')
 

@@ -5,6 +5,10 @@ title: Home
 
 # Welcome to My Senior Project
 
+## Play College Basketball Manager
+
+[Launch the Game](./game/)
+
 This site documents my CS461 Senior Seminar project for 2026–2027.
 
 Use the navigation links below to explore:
